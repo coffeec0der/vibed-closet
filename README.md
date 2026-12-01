@@ -1,20 +1,35 @@
-# Libre Closet
+# Vibed Closet
 
-> Your wardrobe. Your data.
-
-The easiest to deploy and host free, open-source, self-hosted wardrobe organizer! Catalog your clothes, upload photos, build outfits, and access everything from your phone as an offline-ready PWA - all on your own server.
+> A personal, vibe-coded fork of [Libre Closet](https://github.com/Lazztech/Libre-Closet). Your wardrobe. Your data.
 
 [![License: AGPL-3.0](https://img.shields.io/badge/License-AGPL--3.0-blue.svg)](https://www.gnu.org/licenses/agpl-3.0)
-[![Version](https://img.shields.io/github/v/tag/lazztech/libre-closet?label=Version&color=green)](https://github.com/lazztech/libre-closet/tags)
-[![GHCR Pulls](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fipitio.github.io%2Fbackage%2FLazztech%2FLibre-Closet%2Flibre-closet.json&query=downloads&label=GHCR%20pulls&logo=github&logoColor=959da5&labelColor=333a41)](https://github.com/lazztech/libre-closet/pkgs/container/libre-closet)
-[![Docker Pulls](https://img.shields.io/docker/pulls/lazztech/libre-closet?logo=docker&logoColor=959da5&labelColor=333a41&label=Docker%20Pulls)](https://hub.docker.com/r/lazztech/libre-closet)
-[![Join the Discussion](https://img.shields.io/badge/Community-Join%20the%20Discussion-2EA44F?logo=github&logoColor=white&labelColor=1F2937)](https://github.com/Lazztech/Libre-Closet/discussions)
+[![Fork of Libre Closet](https://img.shields.io/badge/fork%20of-Lazztech%2FLibre--Closet-555?logo=github)](https://github.com/Lazztech/Libre-Closet)
+[![Vibe coded](https://img.shields.io/badge/vibe%20coded-with%20Claude-d97757)](#-about-this-fork)
 
-Crafted and engineered with care and intention by [Lazztech LLC](https://lazz.tech/about) 🖤
+## 🧪 About this fork
+
+**Vibed Closet is a custom version of [Libre Closet](https://github.com/Lazztech/Libre-Closet)**, the free, self-hosted wardrobe organizer by [Lazztech LLC](https://lazz.tech/about). I use it on my own Home Assistant box and added a few things I wanted.
+
+**It's vibe coded.** Pretty much everything this fork adds was written by an AI coding assistant (Claude), with me describing what I wanted and testing the result. It has automated tests and runs fine for me, but it hasn't had the careful human review the original project gets. Use it at your own risk, and keep backups (there's an export button now).
+
+**What this fork adds on top of Libre Closet:**
+
+- **Wear stats & cost per wear**: times worn, last worn, cost per wear, and a stats page with your most worn and neglected clothes
+- **Laundry tracking**: clothes go into the laundry when you mark an outfit worn; empty the basket in one tap
+- **Tags, prices & extra filters**: filter by tag, laundry, or "not worn in 90+ days"
+- **Outfit shuffle**, a **packing list** for any date range, and **automatic garment color** from the photo
+- **Export / import** of your whole wardrobe (data + photos) as one zip
+- **Optional local AI try-on** ([CatVTON](https://github.com/Zheng-Chong/CatVTON)): one click downloads the model; renders on a modest CPU (~1.5 GB RAM) or on another machine with a GPU
+- **Home Assistant add-on** with automatic updates
+- A switch to turn off the weather lookup, so it can run fully offline
+
+**Not affiliated with Lazztech.** All credit for Libre Closet itself goes to Lazztech LLC and its contributors: it's crafted and engineered with care and intention by [Lazztech LLC](https://lazz.tech/about) 🖤. Please report problems with this fork's features here, not upstream. Like the original, this fork is licensed under the [GNU AGPL-3.0](LICENSE).
+
+Everything below is the original Libre Closet README, updated where this fork differs.
 
 ---
 
-## Significant News
+## Significant News (upstream Libre Closet)
 
 **`v0.6.0` Weather Forcasting - October 5, 2026**
 
@@ -42,16 +57,20 @@ For full details refer to the [CHANGELOG](CHANGELOG.md).
 
 ## Quick start
 
+**Home Assistant:** add `https://github.com/coffeec0der/vibed-closet` under Settings → Add-ons → Add-on Store → ⋮ → Repositories and install **Libre Closet (vibed)**. See [Home Assistant add-on](#home-assistant-add-on).
+
+**Docker** (amd64):
+
 ```bash
 docker run -d \
   -p 3000:3000 \
-  -v librecloset_data:/app/data \
-  ghcr.io/lazztech/libre-closet
+  -v vibedcloset_data:/data \
+  ghcr.io/coffeec0der/amd64-vibed-closet:latest
 ```
 
 Open [http://localhost:3000](http://localhost:3000). No account required by default.
 
-**Want to try it without self-hosting?** A public instance is running at [https://librecloset.lazz.tech](https://librecloset.lazz.tech) - register a free account to get started. No guest login exists, but registration is instant and requires no email verification.
+The original Libre Closet image (`ghcr.io/lazztech/libre-closet`) and its public demo at [librecloset.lazz.tech](https://librecloset.lazz.tech) don't include this fork's features.
 
 ---
 
@@ -128,11 +147,11 @@ Libre Closet requires just one, easy to deploy and host docker container! It def
 ### Docker (recommended)
 
 ```bash
-# SQLite + local storage (simplest)
+# SQLite + local storage (simplest); this fork's image is amd64 only
 docker run -d \
   -p 3000:3000 \
-  -v librecloset_data:/app/data \
-  ghcr.io/lazztech/libre-closet
+  -v vibedcloset_data:/data \
+  ghcr.io/coffeec0der/amd64-vibed-closet:latest
 ```
 
 ### Home Assistant add-on
@@ -143,27 +162,27 @@ Add this repository in Home Assistant: **Settings → Add-ons → Add-on Store �
 
 ```yaml
 services:
-  libre-closet:
-    image: ghcr.io/lazztech/libre-closet
+  vibed-closet:
+    image: ghcr.io/coffeec0der/amd64-vibed-closet:latest
     ports:
       - '3000:3000'
     volumes:
-      - librecloset_data:/app/data
+      - vibedcloset_data:/data
     environment:
       AUTH_ENABLED: 'false'
       PWA_ENABLED: 'true'
-      DATA_PATH: /app/data
+      DATA_PATH: /data
     restart: unless-stopped
 
 volumes:
-  librecloset_data:
+  vibedcloset_data:
 ```
 
 ### Build from source
 
 ```bash
-git clone https://github.com/lazztech/libre-closet
-cd libre-closet
+git clone https://github.com/coffeec0der/vibed-closet
+cd vibed-closet
 cp .env .env.local     # override defaults locally (gitignored)
 npm install
 npm run start:prod
@@ -279,7 +298,7 @@ If you need horizontal scaling later, switch to S3-compatible storage and add [L
 
 ## Contributing
 
-PRs and issues are welcome. This project is licensed under AGPL-3.0 - contributions must be compatible with that license.
+This is a personal fork. Issues and ideas for the fork's features are welcome here. For Libre Closet itself, please contribute to the [original project](https://github.com/Lazztech/Libre-Closet). Contributions must be compatible with the AGPL-3.0 license.
 
 ---
 
@@ -289,6 +308,6 @@ PRs and issues are welcome. This project is licensed under AGPL-3.0 - contributi
 
 ---
 
-## Star History
+## Star History (upstream Libre Closet)
 
 [![Star History Chart](https://api.star-history.com/image?repos=Lazztech/Libre-Closet&type=date&legend=top-left)](https://www.star-history.com/?repos=Lazztech%2FLibre-Closet&type=date&legend=top-left)
